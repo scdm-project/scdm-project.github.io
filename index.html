@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spatially-Conditioned Diffusion Models (SCDM)</title>
+<!-- DRAFT: remove this noindex line when the page is ready to publish -->
+<meta name="robots" content="noindex">
+<meta name="description" content="Spatially-Conditioned Diffusion Models: scene-level multi-fingered grasp generation for diversity and inference-time selectivity.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SCDM: Spatially-Conditioned Diffusion Models">
+<meta property="og:description" content="Scene-level multi-fingered grasp generation for diversity and inference-time selectivity.">
+<meta property="og:url" content="https://scdm-project.github.io/">
+<meta property="og:image" content="https://scdm-project.github.io/img/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="img/favicon/favicon-16x16.png">
+<link rel="apple-touch-icon" href="img/favicon/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbfbf9; --ink: #1c1d20; --soft: #5a5e66; --title: #16305c; --muted: #6a6d73;
+    --rule: #e4e3df; --thumb: #efeeea; --accent: #1f5fbf; --todo: #b45309; --bar: #c9ccd2;
+    --serif: "Source Serif 4", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141518; --ink: #e8e8e6; --muted: #9a9ca1; --rule: #2a2c30; --thumb: #1e2024; --accent: #7aa7ff; --soft: #b4b7bd; --title: #dbe6ff; --todo: #f0a04b; --bar: #474a51; }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--ink); font: 16px/1.7 var(--sans); }
+  a { color: var(--accent); text-decoration: none; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  a:hover { text-decoration: underline; }
+  img, video { display: block; max-width: 100%; }
+
+  .wrap { max-width: 940px; margin: 0 auto; padding: 40px 28px 64px; }
+
+  /* Header */
+  header { text-align: center; padding: 28px 0 8px; }
+  h1 { color: var(--title); font: 600 44px/1.12 var(--serif); letter-spacing: -0.02em; }
+  h1 b { color: var(--accent); font-weight: 600; }
+  h1 .sub { display: block; max-width: 720px; margin: 14px auto 0; color: var(--soft); font: 400 23px/1.35 var(--serif); letter-spacing: -0.005em; }
+  .authors { margin-top: 26px; font-size: 16px; }
+  .authors sup, .affil sup { font-size: 0.7em; color: var(--muted); }
+  .affil { margin-top: 6px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+  .venue { margin-top: 12px; color: var(--soft); font-size: 15px; }
+  .buttons { margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .btn { display: inline-block; padding: 7px 18px; border: 1px solid var(--ink); border-radius: 999px; color: var(--bg); background: var(--ink); font-size: 14px; font-weight: 600; }
+  .btn:hover { text-decoration: none; opacity: 0.85; }
+  .btn.off { color: var(--muted); background: none; border: 1px dashed var(--muted); cursor: default; }
+
+  /* Media */
+  figure { margin: 0; }
+  figure a { display: block; }
+  figure img, figure video { width: 100%; border-radius: 6px; background: var(--thumb); }
+  figure img { background: #fff; }
+  figcaption { margin-top: 10px; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+  .hero { margin-top: 32px; }
+  .hero .strip { margin-top: 10px; }
+  .clips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 24px; }
+  .clips figure { margin: 0; }
+  .q { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  .q b { padding: 1px 9px; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); font-weight: 600; }
+  .claim > figure.sim { margin-top: 28px; }
+  .embed { position: relative; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; background: var(--thumb); }
+  .embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+  /* Lede */
+  .lede { margin: 44px auto 0; text-align: center; text-wrap: balance; color: var(--ink); font: 400 23px/1.5 var(--serif); }
+  .lede b { font-weight: 600; color: var(--title); }
+
+  /* Sections */
+  section { margin-top: 72px; }
+  .kicker { color: var(--accent); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+  h2 { color: var(--title); font: 600 30px/1.2 var(--serif); letter-spacing: -0.01em; margin: 6px 0 14px; }
+  h3 { color: var(--title); font: 600 23px/1.25 var(--serif); letter-spacing: -0.005em; margin-bottom: 10px; }
+  section p { color: var(--soft); }
+  section p + p { margin-top: 12px; }
+  section b { color: var(--ink); }
+
+  /* Claim blocks: one message, one piece of evidence */
+  .claim { margin-top: 48px; padding-top: 40px; border-top: 1px solid var(--rule); }
+  .intro + .claim { margin-top: 32px; }
+  h2 + .claim { margin-top: 24px; padding-top: 0; border-top: 0; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+  .split.wide-fig { grid-template-columns: 5fr 6fr; }
+  .claim > figure { margin-top: 24px; }
+
+  /* Two-bar comparisons */
+  .bars { margin-top: 20px; display: grid; gap: 8px; font-size: 13.5px; }
+  .bars .cap { color: var(--muted); margin-bottom: 2px; }
+  .bar { display: grid; grid-template-columns: 150px 1fr 52px; gap: 10px; align-items: center; color: var(--soft); }
+  .bar i { display: block; height: 10px; border-radius: 5px; background: var(--bar); }
+  .bar span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar.ours { color: var(--ink); font-weight: 600; }
+  .bar.ours i { background: var(--accent); }
+
+  section p.note { margin-top: 10px; font-size: 13.5px; color: var(--muted); }
+  details { margin-top: 20px; }
+  summary { cursor: pointer; color: var(--accent); font-size: 14px; }
+  details p { margin-top: 12px; font-size: 15px; }
+
+  .card { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: center; margin-top: 8px; padding: 18px; border: 1px solid var(--rule); border-radius: 8px; color: inherit; transition: border-color .15s; }
+  .card:hover { text-decoration: none; border-color: var(--accent); }
+  .card video { width: 100%; border-radius: 4px; background: var(--thumb); }
+  .card-title { color: var(--ink); font-weight: 600; line-height: 1.4; }
+  section p.card-meta { margin-top: 6px; font-size: 14px; color: var(--muted); }
+  section p.card-desc { margin-top: 10px; font-size: 15px; }
+  section p.card-link { margin-top: 10px; font-size: 14px; color: var(--accent); }
+  pre { position: relative; padding: 16px 18px; border: 1px solid var(--rule); border-radius: 6px; background: var(--thumb); font: 13px/1.6 var(--mono); overflow-x: auto; }
+  .copy { position: absolute; top: 10px; right: 10px; padding: 3px 10px; border: 1px solid var(--rule); border-radius: 4px; background: var(--bg); color: var(--muted); font: 12px var(--sans); cursor: pointer; }
+
+  /* Draft placeholders: everything marked .todo / .ph must be replaced before publishing */
+  .todo { color: var(--todo); }
+  .ph { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; padding: 20px; border: 1.5px dashed var(--todo); border-radius: 6px; color: var(--todo); font-size: 14px; text-align: center; }
+
+  .soon { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; border-radius: 6px; background: var(--thumb); color: var(--muted); font: 400 19px/1.4 var(--serif); }
+
+  footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 28px 20px 48px; }
+    h1 { font-size: 32px; }
+    h1 .sub { font-size: 19px; }
+    .lede { font-size: 20px; }
+    h2 { font-size: 26px; }
+    .split, .split.wide-fig { grid-template-columns: 1fr; gap: 24px; }
+    .clips { grid-template-columns: 1fr 1fr; }
+    .card { grid-template-columns: 1fr; }
+    .bar { grid-template-columns: 120px 1fr 48px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1><b>S</b>patially-<b>C</b>onditioned <b>D</b>iffusion <b>M</b>odels
+    <span class="sub">Scene-Level Multi-Fingered Grasp Generation for Diversity and Inference-Time Selectivity</span></h1>
+
+  <!-- Names and affiliations taken from the commented author block in the manuscript source; TODO: confirm against the camera-ready version -->
+  <p class="authors">
+    <a href="https://kh11kim.github.io/">Kanghyun Kim</a><sup>1</sup>,
+    Anne Köpken<sup>2</sup>,
+    Xuwei Wu<sup>2</sup>,
+    Peter Schmaus<sup>2</sup>,
+    Jinoh Lee<sup>2,3</sup>,
+    Min Jun Kim<sup>1</sup>
+  </p>
+  <p class="affil">
+    <sup>1</sup>School of Electrical Engineering, KAIST
+    &nbsp;·&nbsp; <sup>2</sup>Institute of Robotics and Mechatronics, German Aerospace Center (DLR)
+    &nbsp;·&nbsp; <sup>3</sup>Department of Mechanical Engineering, KAIST
+  </p>
+  <p class="venue">Accepted at <em>IEEE Transactions on Robotics (T-RO)</em>, 2027</p>
+
+  <div class="buttons">
+    <!-- TODO: turn these two into <a class="btn" href="..."> once the links exist -->
+    <span class="btn off" title="Link coming soon">IEEE Xplore</span>
+    <span class="btn off" title="Link coming soon">arXiv</span>
+    <a class="btn" href="#bibtex">Bib</a>
+    <span class="btn off" title="Code release to be announced">Code (TBA)</span>
+  </div>
+</header>
+
+<figure class="hero">
+  <video src="img/hero.mp4" poster="img/hero.jpg" autoplay muted loop playsinline preload="metadata"></video>
+  <video class="strip" src="img/strip.mp4" poster="img/strip.jpg" autoplay muted loop playsinline preload="metadata"></video>
+</figure>
+
+<p class="lede">A dexterous hand can grasp the same object in many ways. <b>SCDM learns all of them, directly in clutter</b>, and lets you choose which one you get <b>at inference time</b>.</p>
+
+<section id="idea">
+  <p class="kicker">The idea</p>
+  <h2>The hand looks at the scene from where it currently is</h2>
+  <div class="intro">
+    <p>Most grasp generators look at the scene once. They either commit to a grasp location up front, which locks in most of the grasp, or compress the whole scene into one global embedding, which loses the detail a finger needs.</p>
+    <p>SCDM does neither. It denoises the full grasp, palm pose and finger joints together, inside the scene. At every step, points on the palm and fingers read the local geometry at their current positions, and that is what drives the next update.</p>
+  </div>
+  <figure style="margin-top:28px">
+    <a href="img/key-idea.webp"><img src="img/key-idea.webp" alt="Diffusion on the grasp manifold, articulated spatial conditioning, and score prediction" loading="lazy"></a>
+    <figcaption>(a) Grasps are diffused on the grasp manifold, so every intermediate sample is a valid hand configuration. (b) Query points on the hand surface follow the hand through forward kinematics and sample local scene features. (c) A diffusion transformer turns these features into the next update.</figcaption>
+  </figure>
+</section>
+
+<section id="enables">
+  <p class="kicker">What it enables</p>
+  <h2>Diverse grasps in clutter, steerable on demand</h2>
+
+  <div class="claim split">
+    <div>
+      <h3>Distinct grasp modes, not blurry averages</h3>
+      <p>Two-, three-, and four-finger grasps are different modes. Methods that regress finger joints average over them and produce in-between hands that match none. SCDM reproduces each mode, and unlike a global-embedding diffusion model, its grasps also succeed when executed in clutter.</p>
+      <div class="bars">
+        <div class="cap">Grasp success in simulated clutter removal (average of four settings)</div>
+        <div class="bar ours"><span>SCDM</span><i style="width:91.9%"></i><span>91.9%</span></div>
+        <div class="bar"><span>Best baseline</span><i style="width:82.7%"></i><span>82.7%</span></div>
+      </div>
+    </div>
+    <figure>
+      <a href="img/finger-mode.webp"><img src="img/finger-mode.webp" alt="Finger flexion of generated grasps for each method and the ground truth" loading="lazy"></a>
+      <figcaption>Middle- and ring-finger flexion of generated grasps. SCDM keeps the three clusters of the data separate.</figcaption>
+    </figure>
+  </div>
+
+  <div class="claim">
+    <div class="split">
+      <div>
+        <h3>Ask for the grasp you need</h3>
+        <p>Approach direction, grasp depth, number of fingers: specify any combination at inference time and SCDM generates grasps that match it. Because no grasp location is fixed in advance, the whole grasp is free to move to wherever the request can be satisfied.</p>
+      </div>
+      <div class="bars">
+        <div class="cap">Generated grasps matching a five-property query</div>
+        <div class="bar ours"><span>SCDM</span><i style="width:95.3%"></i><span>95.3%</span></div>
+        <div class="bar"><span>Location-anchored</span><i style="width:75.0%"></i><span>75.0%</span></div>
+        <div class="bar"><span>No conditioning</span><i style="width:3.0%"></i><span>3.0%</span></div>
+      </div>
+    </div>
+    <div class="clips">
+      <figure>
+        <video src="img/clips/top_deep.mp4" poster="img/clips/top_deep.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Top-down deep grasp"></video>
+        <figcaption class="q">Query <b>Top</b><b>Deep</b></figcaption>
+      </figure>
+      <figure>
+        <video src="img/clips/top_shallow.mp4" poster="img/clips/top_shallow.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Top-down shallow grasp"></video>
+        <figcaption class="q">Query <b>Top</b><b>Shallow</b></figcaption>
+      </figure>
+      <figure>
+        <video src="img/clips/top_left.mp4" poster="img/clips/top_left.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Top grasp from the left"></video>
+        <figcaption class="q">Query <b>Top</b><b>Left</b></figcaption>
+      </figure>
+      <figure>
+        <video src="img/clips/side_right.mp4" poster="img/clips/side_right.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Side grasp from the right"></video>
+        <figcaption class="q">Query <b>Side</b><b>Right</b></figcaption>
+      </figure>
+      <figure>
+        <video src="img/clips/3fin.mp4" poster="img/clips/3fin.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Three-finger grasp"></video>
+        <figcaption class="q">Query <b>3 fingers</b></figcaption>
+      </figure>
+      <figure>
+        <video src="img/clips/2fin.mp4" poster="img/clips/2fin.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Two-finger grasp"></video>
+        <figcaption class="q">Query <b>2 fingers</b></figcaption>
+      </figure>
+    </div>
+    <p class="note">Same object, same model. Only the query changes. Clips are played at 2× speed.</p>
+    <figure class="sim">
+      <a href="img/selective-geom.webp"><img src="img/selective-geom.webp" alt="Grasps generated for user-specified property queries at two guidance weights" loading="lazy"></a>
+      <figcaption>The same scene under different queries. Red dots are palm positions of generated grasps; a higher guidance weight γ concentrates them on the requested grasp type.</figcaption>
+    </figure>
+  </div>
+
+  <div class="claim split wide-fig">
+    <div>
+      <h3>Steer toward constraints it was never trained on</h3>
+      <p>Whether a grasp is reachable depends on the robot and where it stands, which is unknown at training time. A small reachability classifier, plugged in as guidance, is enough: nearly every generated grasp becomes reachable, and the fingers adapt along with the pose so grasp success is unchanged.</p>
+      <div class="bars">
+        <div class="cap">Reachable grasps</div>
+        <div class="bar ours"><span>With guidance</span><i style="width:98.9%"></i><span>98.9%</span></div>
+        <div class="bar"><span>Without</span><i style="width:62.3%"></i><span>62.3%</span></div>
+      </div>
+    </div>
+    <figure>
+      <a href="img/selective-kin.webp"><img src="img/selective-kin.webp" alt="Reachability-aware grasp generation for two robot base poses" loading="lazy"></a>
+    </figure>
+  </div>
+
+  <div class="claim">
+    <div class="intro">
+      <h3>From simulation to a real humanoid, without real-world fine-tuning</h3>
+      <p>Trained only on synthetic data, SCDM runs on DLR's Rollin' Justin with a 12-DoF hand and a single depth camera. Across 20 cluttered scenes of unseen objects it succeeded in 105 of 111 grasp attempts.</p>
+    </div>
+    <figure>
+      <a href="img/real-scenes.webp"><img src="img/real-scenes.webp" alt="Initial scenes and SCDM grasps in real-world structured and dense clutter" loading="lazy"></a>
+      <figcaption>Structured clutter (left) and dense clutter (right). Top row: initial scenes. Below: three different grasps generated by SCDM in each scene.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="insights">
+  <p class="kicker">What we learned</p>
+  <h2>Three things that made it work</h2>
+
+  <div class="claim split">
+    <div>
+      <h3>Fingers need their own view of the scene</h3>
+      <p>Each finger link touches a different part of the surface. When only the palm samples scene features and the finger joints are passed in as numbers, grasp success collapses from 96.6% to 41.5%. Putting query points on the fingers themselves was the single most important design choice.</p>
+    </div>
+    <figure>
+      <a href="img/query-points.webp"><img src="img/query-points.webp" alt="Input scene, grasp output, and grasp query points on the palm and fingers" loading="lazy"></a>
+    </figure>
+  </div>
+
+  <div class="claim split">
+    <div>
+      <h3>Coarse features place the hand, fine features place the fingers</h3>
+      <p>Early in denoising, the model relies almost entirely on the coarsest scene features to move the hand toward a graspable region. Near the end, the finest features take over to refine contact. A single scale cannot do both.</p>
+    </div>
+    <figure>
+      <a href="img/scale-sensitivity.webp"><img src="img/scale-sensitivity.webp" alt="Sensitivity of the predicted score to each feature scale across reverse diffusion" loading="lazy"></a>
+    </figure>
+  </div>
+
+  <div class="claim split">
+    <div>
+      <h3>The manifold improves every sample, not just the best one</h3>
+      <p>Diffusing rotation on SO(3) instead of in Euclidean space barely changes the top-ranked grasp. It changes the rest: mid-ranked grasps succeed up to 9.7 points more often. That matters on a robot, where the top grasp is often ruled out by kinematics and a lower-ranked one gets executed.</p>
+    </div>
+    <figure>
+      <a href="img/quality-rank.webp"><img src="img/quality-rank.webp" alt="Grasp success rate across quality ranks for manifold and Euclidean diffusion" loading="lazy"></a>
+    </figure>
+  </div>
+</section>
+
+<section id="demo">
+  <p class="kicker">In the wild</p>
+  <h2>Live at the European Parliament</h2>
+  <div class="split">
+    <div>
+      <p>In September 2026, SCDM ran live on Rollin' Justin at the European Parliament as part of the euROBIN project. Users specified the target object and the grasp type, and SCDM generated the matching grasp at inference time.</p>
+      <p><a href="https://www.eurobin-project.eu/index.php/showroom/news/225-european-ai-powered-robotics-takes-centre-stage-at-the-european-parliament-eurobin">Read the euROBIN news article →</a></p>
+    </div>
+    <figure>
+      <img src="img/eu-demo.jpg" alt="Rollin' Justin grasping demonstration at the European Parliament" loading="lazy">
+    </figure>
+  </div>
+</section>
+
+<section id="video">
+  <p class="kicker">Video</p>
+  <h2>Full video</h2>
+  <!-- When the link exists, replace the .soon box with:
+       <div class="embed"><iframe src="https://www.youtube.com/embed/VIDEO_ID" allowfullscreen loading="lazy" title="SCDM video"></iframe></div> -->
+  <div class="soon">The full video will be uploaded soon.</div>
+</section>
+
+<section id="abstract">
+  <p class="kicker">Paper</p>
+  <h2>Abstract</h2>
+  <p>We propose spatially-conditioned diffusion models (SCDM), a diffusion-based grasp synthesis framework that captures scene-level multi-fingered grasp distributions and supports inference-time selectivity. SCDM is built on two key design choices: 1) it performs diffusion on the grasp manifold rather than in Euclidean space; and 2) it conditions each diffusion update on local geometry queried via hand-surface points of the evolving grasp sample. This architectural design enables local geometry conditioning (critical for scene-level grasp synthesis) and avoids grasp-location preselection, which provides enhanced steerability for task-oriented grasp generation. In clutter-removal simulations, SCDM achieves the highest average grasp success rate of 91.9% and the lowest average Earth Mover's Distance among all evaluated methods. We further demonstrate selective grasp generation under geometric constraints (e.g., grasp orientation and depth) and kinematic constraints. Finally, we validate robust sim-to-real transfer on a physical robot in a densely cluttered scene with previously unseen objects.</p>
+</section>
+
+<section id="bibtex">
+  <h2>BibTeX</h2>
+  <!-- TODO: add volume/number/pages/doi once assigned -->
+  <pre><button class="copy" type="button">Copy</button><code>@article{kim2027scdm,
+  title   = {Spatially-Conditioned Diffusion Models: Scene-Level Multi-Fingered Grasp Generation for Diversity and Inference-Time Selectivity},
+  author  = {Kim, Kanghyun and K{\"o}pken, Anne and Wu, Xuwei and Schmaus, Peter and Lee, Jinoh and Kim, Min Jun},
+  journal = {IEEE Transactions on Robotics},
+  year    = {2027},
+  note    = {to appear}
+}</code></pre>
+</section>
+
+<section id="related">
+  <p class="kicker">Similar project</p>
+  <h2>A similar idea, for policies</h2>
+  <a class="card" href="https://scdp-project.github.io/">
+    <video src="img/scdp.mp4" poster="img/scdp.jpg" autoplay muted loop playsinline preload="metadata"></video>
+    <div>
+      <p class="card-title">Spatially Conditioned Diffusion Policy: Learning Precise and Robust Manipulation with a Single RGB Camera</p>
+      <p class="card-meta">S. Kim*, K. Kim*, D. Ko, Y. J. Heo, M. J. Kim · <em>CoRL</em> 2026</p>
+      <p class="card-desc">SCDP applies a similar spatial conditioning idea to visuomotor control: a diffusion policy for precise and robust manipulation from a single global RGB view.</p>
+      <p class="card-link">scdp-project.github.io →</p>
+    </div>
+  </a>
+</section>
+
+<footer>
+  <span>© Kanghyun Kim</span>
+</footer>
+
+</div>
+<script>
+  document.querySelector('.copy').addEventListener('click', function () {
+    var btn = this;
+    navigator.clipboard.writeText(btn.nextElementSibling.textContent).then(function () {
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+    });
+  });
+</script>
+</body>
+</html>
